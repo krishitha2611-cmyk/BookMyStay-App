@@ -1,45 +1,56 @@
 import java.util.*;
 
-public class UseCase10BookingCancellation {
+// Shared Booking System
+class BookingSystem {
+
+    int availableRooms = 2; // shared resource
+
+    // synchronized method (critical section)
+    public synchronized void bookRoom(String guestName) {
+
+        if (availableRooms > 0) {
+            System.out.println(guestName + " is booking...");
+
+            // simulate delay
+            try { Thread.sleep(100); } catch (Exception e) {}
+
+            availableRooms--;
+            System.out.println(guestName + " booked successfully! Rooms left: " + availableRooms);
+        } else {
+            System.out.println(guestName + " failed to book. No rooms available!");
+        }
+    }
+}
+
+// Thread class
+class BookingThread extends Thread {
+    BookingSystem system;
+    String guestName;
+
+    BookingThread(BookingSystem system, String guestName) {
+        this.system = system;
+        this.guestName = guestName;
+    }
+
+    public void run() {
+        system.bookRoom(guestName);
+    }
+}
+
+public class UseCase11ConcurrentBookingSimulation {
 
     public static void main(String[] args) {
 
-        // Inventory (Room Type -> Available Count)
-        Map<String, Integer> inventory = new HashMap<>();
-        inventory.put("Single", 5);
-        inventory.put("Double", 3);
+        BookingSystem system = new BookingSystem();
 
-        // Booking storage (Reservation ID -> Room Type)
-        Map<String, String> bookings = new HashMap<>();
-        bookings.put("R101", "Single"); // existing booking
+        // Multiple guests (threads)
+        BookingThread t1 = new BookingThread(system, "Guest1");
+        BookingThread t2 = new BookingThread(system, "Guest2");
+        BookingThread t3 = new BookingThread(system, "Guest3");
 
-        // Stack for rollback (store released room IDs)
-        Stack<String> rollbackStack = new Stack<>();
-
-        String cancelId = "R101"; // booking to cancel
-
-        // Cancellation process
-        if (bookings.containsKey(cancelId)) {
-
-            String roomType = bookings.get(cancelId);
-
-            // Push to rollback stack
-            rollbackStack.push(cancelId);
-
-            // Restore inventory
-            inventory.put(roomType, inventory.get(roomType) + 1);
-
-            // Remove booking
-            bookings.remove(cancelId);
-
-            System.out.println("Booking " + cancelId + " cancelled successfully!");
-
-        } else {
-            System.out.println("Error: Booking not found!");
-        }
-
-        // Display updated data
-        System.out.println("Updated Inventory: " + inventory);
-        System.out.println("Rollback Stack: " + rollbackStack);
+        // Start threads (simultaneous booking)
+        t1.start();
+        t2.start();
+        t3.start();
     }
 }
