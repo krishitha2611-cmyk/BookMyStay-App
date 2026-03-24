@@ -1,56 +1,63 @@
+import java.io.*;
 import java.util.*;
 
-// Shared Booking System
-class BookingSystem {
-
-    int availableRooms = 2; // shared resource
-
-    // synchronized method (critical section)
-    public synchronized void bookRoom(String guestName) {
-
-        if (availableRooms > 0) {
-            System.out.println(guestName + " is booking...");
-
-            // simulate delay
-            try { Thread.sleep(100); } catch (Exception e) {}
-
-            availableRooms--;
-            System.out.println(guestName + " booked successfully! Rooms left: " + availableRooms);
-        } else {
-            System.out.println(guestName + " failed to book. No rooms available!");
-        }
-    }
-}
-
-// Thread class
-class BookingThread extends Thread {
-    BookingSystem system;
+// Reservation class (Serializable)
+class Reservation implements Serializable {
+    String id;
     String guestName;
 
-    BookingThread(BookingSystem system, String guestName) {
-        this.system = system;
+    Reservation(String id, String guestName) {
+        this.id = id;
         this.guestName = guestName;
-    }
-
-    public void run() {
-        system.bookRoom(guestName);
     }
 }
 
-public class UseCase11ConcurrentBookingSimulation {
+public class UseCase12DataPersistenceRecovery {
 
     public static void main(String[] args) {
 
-        BookingSystem system = new BookingSystem();
+        String fileName = "data.txt";
 
-        // Multiple guests (threads)
-        BookingThread t1 = new BookingThread(system, "Guest1");
-        BookingThread t2 = new BookingThread(system, "Guest2");
-        BookingThread t3 = new BookingThread(system, "Guest3");
+        // Data to save
+        List<Reservation> bookings = new ArrayList<>();
+        bookings.add(new Reservation("R101", "John"));
+        bookings.add(new Reservation("R102", "Alice"));
 
-        // Start threads (simultaneous booking)
-        t1.start();
-        t2.start();
-        t3.start();
+        Map<String, Integer> inventory = new HashMap<>();
+        inventory.put("Single", 5);
+        inventory.put("Double", 3);
+
+        // ---------- SAVE DATA ----------
+        try {
+            ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(fileName));
+            out.writeObject(bookings);
+            out.writeObject(inventory);
+            out.close();
+            System.out.println("Data saved successfully!");
+        } catch (Exception e) {
+            System.out.println("Error saving data!");
+        }
+
+        // ---------- LOAD DATA ----------
+        try {
+            ObjectInputStream in = new ObjectInputStream(new FileInputStream(fileName));
+
+            List<Reservation> loadedBookings = (List<Reservation>) in.readObject();
+            Map<String, Integer> loadedInventory = (Map<String, Integer>) in.readObject();
+
+            in.close();
+
+            // Display restored data
+            System.out.println("\nRecovered Bookings:");
+            for (Reservation r : loadedBookings) {
+                System.out.println(r.id + " - " + r.guestName);
+            }
+
+            System.out.println("\nRecovered Inventory:");
+            System.out.println(loadedInventory);
+
+        } catch (Exception e) {
+            System.out.println("No previous data found or file corrupted!");
+        }
     }
 }
