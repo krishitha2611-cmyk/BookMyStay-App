@@ -1,38 +1,38 @@
 import java.util.*;
 
-public class UseCase7AddOnServiceSelection {
+// Reservation class
+class Reservation {
+    String id;
+    String guestName;
+    int roomNumber;
+
+    Reservation(String id, String guestName, int roomNumber) {
+        this.id = id;
+        this.guestName = guestName;
+        this.roomNumber = roomNumber;
+    }
+}
+
+public class UseCase8BookingHistoryReport {
 
     public static void main(String[] args) {
 
-        // Map to store reservation ID and list of services
-        Map<String, List<String>> serviceMap = new HashMap<>();
+        // Booking history list (stores confirmed bookings)
+        List<Reservation> bookingHistory = new ArrayList<>();
 
-        // Map to store service cost
-        Map<String, Integer> costMap = new HashMap<>();
-        costMap.put("WiFi", 100);
-        costMap.put("Breakfast", 200);
-        costMap.put("Parking", 150);
+        // Add confirmed reservations
+        bookingHistory.add(new Reservation("R101", "John", 101));
+        bookingHistory.add(new Reservation("R102", "Alice", 102));
+        bookingHistory.add(new Reservation("R103", "David", 103));
 
-        // Example reservation ID
-        String reservationId = "R101";
-
-        // List of selected services
-        List<String> services = new ArrayList<>();
-        services.add("WiFi");
-        services.add("Breakfast");
-
-        // Store services for reservation
-        serviceMap.put(reservationId, services);
-
-        // Calculate total cost
-        int totalCost = 0;
-        for (String s : services) {
-            totalCost += costMap.get(s);
+        // Display booking history
+        System.out.println("Booking History:");
+        for (Reservation r : bookingHistory) {
+            System.out.println(r.id + " | " + r.guestName + " | Room " + r.roomNumber);
         }
 
-        // Output
-        System.out.println("Reservation ID: " + reservationId);
-        System.out.println("Selected Services: " + services);
-        System.out.println("Total Add-On Cost: " + totalCost);
+        // Generate simple report
+        System.out.println("\nReport:");
+        System.out.println("Total Bookings: " + bookingHistory.size());
     }
 }
