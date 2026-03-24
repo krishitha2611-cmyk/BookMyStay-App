@@ -1,38 +1,49 @@
 import java.util.*;
 
-// Reservation class
-class Reservation {
-    String id;
-    String guestName;
-    int roomNumber;
-
-    Reservation(String id, String guestName, int roomNumber) {
-        this.id = id;
-        this.guestName = guestName;
-        this.roomNumber = roomNumber;
+// Custom Exception
+class InvalidBookingException extends Exception {
+    InvalidBookingException(String message) {
+        super(message);
     }
 }
 
-public class UseCase8BookingHistoryReport {
+public class UseCase9ErrorHandlingValidation {
+
+    // Method to validate booking
+    public static void validateBooking(String roomType, int rooms) throws InvalidBookingException {
+
+        // Valid room types
+        List<String> validRooms = Arrays.asList("Single", "Double", "Suite");
+
+        // Check room type
+        if (!validRooms.contains(roomType)) {
+            throw new InvalidBookingException("Invalid Room Type!");
+        }
+
+        // Check room count
+        if (rooms <= 0) {
+            throw new InvalidBookingException("Room count must be greater than 0!");
+        }
+
+        // Check max limit (example)
+        if (rooms > 5) {
+            throw new InvalidBookingException("Cannot book more than 5 rooms!");
+        }
+    }
 
     public static void main(String[] args) {
 
-        // Booking history list (stores confirmed bookings)
-        List<Reservation> bookingHistory = new ArrayList<>();
+        String roomType = "Deluxe";   // invalid input
+        int rooms = 2;
 
-        // Add confirmed reservations
-        bookingHistory.add(new Reservation("R101", "John", 101));
-        bookingHistory.add(new Reservation("R102", "Alice", 102));
-        bookingHistory.add(new Reservation("R103", "David", 103));
-
-        // Display booking history
-        System.out.println("Booking History:");
-        for (Reservation r : bookingHistory) {
-            System.out.println(r.id + " | " + r.guestName + " | Room " + r.roomNumber);
+        try {
+            validateBooking(roomType, rooms);
+            System.out.println("Booking Successful!");
+        }
+        catch (InvalidBookingException e) {
+            System.out.println("Error: " + e.getMessage());
         }
 
-        // Generate simple report
-        System.out.println("\nReport:");
-        System.out.println("Total Bookings: " + bookingHistory.size());
+        System.out.println("Program continues safely...");
     }
 }
